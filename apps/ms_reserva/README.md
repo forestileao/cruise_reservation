@@ -2,6 +2,8 @@
 
 **TODO: Add description**
 
+Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+
 ## Installation
 
 If [available in Hex](https://hex.pm/docs/publish), the package can be installed
