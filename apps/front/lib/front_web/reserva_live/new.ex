@@ -1,7 +1,7 @@
 defmodule FrontWeb.ReservaLive.New do
   use Phoenix.LiveView
   alias Front.Client  # Supondo que você tenha um client Tesla para chamar os serviços
-  import JSON, only: [decode!: 1]
+  import JSON
   require Logger
 
   def mount(_params, _session, socket) do
@@ -15,6 +15,7 @@ defmodule FrontWeb.ReservaLive.New do
       num_passageiros: 1,
       num_cabines: 1,
       reserva: nil,
+      error_message: nil,
       step: 1
     )
 
@@ -67,6 +68,11 @@ defmodule FrontWeb.ReservaLive.New do
           <%= if @step == 3 do %>
             <div class="mb-6">
               <h2 class="text-xl font-bold mb-4">Passo 3: Detalhes da Reserva</h2>
+              <%= if @error_message do %>
+                <div class="bg-red-100 border border-red-500 text-red-700 px-4 py-3 rounded mb-4" role="alert">
+                  <p><%= @error_message %></p>
+                </div>
+              <% end %>
               <form phx-submit="finalizar_reserva" method="post">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -173,21 +179,31 @@ defmodule FrontWeb.ReservaLive.New do
       "num_cabines" => String.to_integer(cabines)
     }
 
-    reserva =
-      case Tesla.post(client(), "/itinerarios/reserva", payload) do
-        {:ok, %{body: json}} ->
-          Logger.debug("Reserva JSON: #{inspect(json)}")
-          decode!(json)
-          |> Map.get("reserva")
+    case Tesla.post(client(), "/itinerarios/reserva", payload) do
+      {:ok, %{status: status, body: json}} when status in [200, 201] ->
+        reserva =
+          case JSON.decode(json) do
+            {:ok, decoded} -> Map.get(decoded, "reserva")
+            _ -> nil
+          end
 
-          _ ->
-          nil
-      end
+        if reserva do
+          {:noreply, assign(socket, reserva: reserva, step: 4, error_message: nil)}
+        else
+          {:noreply, assign(socket, reserva: nil, step: 3, error_message: "Erro: resposta inválida do servidor")}
+        end
 
-    {:noreply, assign(socket,
-      reserva: reserva,
-      step: 4
-    )}
+      {:ok, %{body: json}} ->
+        msg =
+          case JSON.decode(json) do
+            {:ok, decoded} -> Map.get(decoded, "erro", "Erro desconhecido")
+            _ -> "Erro desconhecido"
+          end
+        {:noreply, assign(socket, reserva: nil, step: 3, error_message: msg)}
+
+      _ ->
+        {:noreply, assign(socket, reserva: nil, step: 3, error_message: "Erro de conexão com o servidor")}
+    end
   end
 
 
