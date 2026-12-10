@@ -19,11 +19,14 @@ defmodule MsReserva.Router do
     {:ok, body, conn} = Plug.Conn.read_body(conn)
     params = JSON.decode!(body)
 
-    # Chama a função que efetua a reserva
-    {:ok, reserva} = MsReserva.efetuar_reserva(params["cruzeiro_id"], params["data_embarque"], params["num_passageiros"], params["num_cabines"])
+    case MsReserva.efetuar_reserva(params["cruzeiro_id"], params["data_embarque"], params["num_passageiros"], params["num_cabines"]) do
+      {:ok, reserva} ->
+        send_resp(conn, 201, JSON.encode!(%{reserva: reserva}))
 
-    # Retorna a resposta em JSON
-    send_resp(conn, 201, JSON.encode!(%{reserva: reserva}))
+      {:erro, msg} ->
+        status = if msg =~ "não encontrado", do: 404, else: 400
+        send_resp(conn, status, JSON.encode!(%{error: msg}))
+    end
   end
 
   get "/reservas" do
