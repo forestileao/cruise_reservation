@@ -175,19 +175,30 @@ defmodule FrontWeb.ReservaLive.New do
 
     reserva =
       case Tesla.post(client(), "/itinerarios/reserva", payload) do
-        {:ok, %{body: json}} ->
+        {:ok, %{body: json, status: 201}} ->
           Logger.debug("Reserva JSON: #{inspect(json)}")
           decode!(json)
           |> Map.get("reserva")
 
-          _ ->
+        {:ok, %{body: json, status: status}} when status != 201 ->
+          Logger.warning("Reserva falhou com status #{status}: #{inspect(json)}")
+          nil
+
+        {:error, reason} ->
+          Logger.warning("Reserva falhou com erro: #{inspect(reason)}")
           nil
       end
 
-    {:noreply, assign(socket,
-      reserva: reserva,
-      step: 4
-    )}
+    if reserva do
+      {:noreply, assign(socket,
+        reserva: reserva,
+        step: 4
+      )}
+    else
+      {:noreply, socket
+        |> put_flash(:error, "Não foi possível finalizar a reserva.")
+        |> assign(step: 3, reserva: nil)}
+    end
   end
 
 
