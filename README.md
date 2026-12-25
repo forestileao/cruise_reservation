@@ -1,37 +1,24 @@
 # CruiseReservation
 
-Install and run the cruise reservation app from this repository.
+CruiseReservation is an Elixir umbrella app for booking cruises. Creating a `reserva` starts `pagamento` processing. Once the `pagamento` is approved, `ms_bilhete` generates a `bilhete` and `ms_reserva` attaches it to the `reserva`.
 
 ## Requirements
 
-- Elixir 1.18 or newer
-- Docker
+- Elixir 1.18 or newer in the 1.x series
+- Docker with Compose
 
 ## Install and run
 
-RabbitMQ must be up first. Start it from `docker-compose.yaml` (guest/guest, ports 5672 and 15672):
+Run these commands from the repository root. RabbitMQ starts first. The frontend setup runs in a subshell so the umbrella starts from the root.
 
 ```sh
 docker compose up -d rabbitmq
-```
-
-From the repository root, install dependencies:
-
-```sh
 mix deps.get
-```
-
-From `apps/front`, run setup. The `mix setup` alias lives only in `apps/front/mix.exs`:
-
-```sh
-cd apps/front && mix setup
-```
-
-From the repository root, start the app:
-
-```sh
+(cd apps/front && mix setup)
 iex -S mix phx.server
 ```
 
-- UI: http://localhost:4000
-- Reserva API: http://localhost:4001
+## Check the app
+
+- Open <http://localhost:4000/> to see the cruise reservation home page.
+- Open <http://localhost:4001/reservas> to see the reservas listing. Before you create a reserva, the API returns `{"reservas":{}}`.
