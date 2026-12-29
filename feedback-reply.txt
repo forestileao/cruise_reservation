@@ -1,1 +1,0 @@
-This PR added `curl --fail http://localhost:4001/reservas` in a shell code block under the "Check the app" section of README.md.
