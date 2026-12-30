@@ -22,3 +22,7 @@ iex -S mix phx.server
 
 - Open <http://localhost:4000/> to see the cruise reservation home page.
 - Open <http://localhost:4001/reservas> to see the reservas listing. Before you create a reserva, the API returns `{"reservas":{}}`.
+
+```sh
+curl --fail http://localhost:4001/reservas
+```
